@@ -1,0 +1,13 @@
+{
+  "cosmos2518_soft_test": {
+    "name": "COSMOS 2518 - Soft file decoder (experimental)",
+    "parameters": {},
+    "live": false,
+    "work": {
+      "soft": {},
+      "frames": {
+        "cosmos2518_decoder": {"soft_metrics": false}
+      }
+    }
+  }
+}

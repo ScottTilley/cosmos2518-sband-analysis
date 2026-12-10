@@ -1,0 +1,22 @@
+COSMOS 2518 SatDump polarity acquisition fix
+Target: SatDump commit 63d3cd96c44134e2d4a47220fb5f53d60bbdb6ce
+Install: close SatDump, extract archive, open terminal in extracted directory,
+run bash update_existing.sh. Existing plugin backed up by installer.
+No pipeline changes.
+
+The capture cosmos2518_live.frames640.input.soft contains eight exact
+complemented differential markers. Previous acquisition accepted only positive
+template correlation. This update tries both differential polarities, normalizes
+the buffered and subsequent symbols after acquisition, and displays the selected
+polarity. No change to downstream decoding. Ordinary BPSK 180-degree phase
+ambiguity alone does not explain an inversion after differential detection.
+The underlying cause of that inversion has not been established.
+
+Standalone tests:
+New capture, old code: 0 records, 0 markers, 0 fields.
+New capture, patched code: 138 records, 8 markers, 8 fields, polarity -1.
+New capture, marker-only acquisition: 125 records, 8 markers, 8 fields.
+Original short capture: 587 records, 36 markers, 36 fields, polarity +1;
+legacy frames byte-for-byte unchanged.
+No live SatDump build or testing performed here.
+Polarity chosen at acquisition; no automatic re-acquisition on later changes.
