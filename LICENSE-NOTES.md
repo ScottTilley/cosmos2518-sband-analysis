@@ -1,0 +1,3 @@
+# Licensing notes (review before publication)
+
+The upstream SatDump project is distributed under the GNU General Public License, version 3. The proposed licensing choice for the decoder and companion software in this repository is GPL-3.0-only, compatible with that upstream license. A copy of the license is included in [satdump/COPYING](satdump/COPYING). The repository owner should confirm the software license and applicable rights before publishing. The article and original graphics are separate works; this draft does not assign them an open license. Third-party materials remain subject to their respective rights. No third-party article, PDF, or raw recording is included.
