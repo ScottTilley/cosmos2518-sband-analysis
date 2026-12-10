@@ -1,0 +1,46 @@
+[
+  {
+    "test": "Original short",
+    "input_bytes": 6131871,
+    "input_sha256": "b563a1d77cbfe194ef3f230a9a5f97a0ec77427033d7a5ea6613d242295a465b",
+    "records": 587,
+    "markers": 36,
+    "valid_service_fields": 36,
+    "polarity": 1,
+    "marker_only": false,
+    "legacy_output_sha256": "07a5a9cd3395eb7eb9af0d764b500e5a1977d1484935b5f6f1f81af04cadca40"
+  },
+  {
+    "test": "Original extended",
+    "input_bytes": 39452141,
+    "input_sha256": "62606354d7c4b7d07ad0213e53c9d32bf3e1dfd3c4df04fd9129c2b8d8d0dc32",
+    "records": 3841,
+    "markers": 240,
+    "valid_service_fields": 240,
+    "polarity": 1,
+    "marker_only": false,
+    "legacy_output_sha256": "215e2c4fdeb91c96ee960e990528128ed04fa26cfe0ab9807540a1bbefa5d93e"
+  },
+  {
+    "test": "Inverted diagnostic",
+    "input_bytes": 1832267,
+    "input_sha256": "fc4f087cb8e3b9f475066cae3fbb8ee26badd2e83742b81e32d5a3e22382c30d",
+    "records": 138,
+    "markers": 8,
+    "valid_service_fields": 8,
+    "polarity": -1,
+    "marker_only": false,
+    "legacy_output_sha256": "cf0cf3e16a73b341ef625768d29940fced42a8abd4b0158039756788716649e9"
+  },
+  {
+    "test": "Inverted diagnostic, marker-only",
+    "input_bytes": 1832267,
+    "input_sha256": "fc4f087cb8e3b9f475066cae3fbb8ee26badd2e83742b81e32d5a3e22382c30d",
+    "records": 125,
+    "markers": 8,
+    "valid_service_fields": 8,
+    "polarity": -1,
+    "marker_only": true,
+    "legacy_output_sha256": "bdca41b67cbbcd878c00c8d68d6cc0de1dc46b3cb565a4f79436cdf4f02a3bab"
+  }
+]
