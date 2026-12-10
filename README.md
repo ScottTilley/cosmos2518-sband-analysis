@@ -74,6 +74,10 @@ The standalone regression test of the updated implementation recovered 3,841 leg
 
 I compiled and ran the corrected plugin in SatDump on my receiving station. Live acquisition was successful, with the decoder reporting inverted differential polarity and valid 128-bit fields. A subsequent 576-record live binary capture was independently descrambled offline: all 36 service records passed the complementary-pair validation, and the counter advanced consecutively from 263 through 298. The cause of the differential polarity inversion is not yet known; ordinary BPSK carrier phase ambiguity alone does not explain it.
 
+![Live COSMOS 2518 S-band decoding in SatDump, showing a locked decoder, the received spectrum and BPSK constellation](images/cosmos2518_satdump_live.png)
+
+*Figure 4. Live operation of the updated COSMOS 2518 decoder in SatDump v1.2.3-63d3cd96c. At the time of this capture, acquisition was locked with inverted differential polarity. The decoder reported 27,320,914 input symbols, 2,629 decoded 640-byte records, 165 synchronization markers and 165 valid 128-bit service fields. The displayed average SNR was 13.449 dB. These are live decoder counters and receiver-reported measurements.*
+
 The plugin includes its own Viterbi implementation and is intended for SatDump commit `63d3cd96c44134e2d4a47220fb5f53d60bbdb6ce` (the GUI identifies itself as v1.2.3-63d3cd96c). It does not decrypt the bulk data. Automatic reacquisition after a subsequent symbol slip or polarity change is not implemented. The native live output sidecars have not yet been independently cross-checked against the standalone outputs.
 
 The [SatDump source and installation guide](satdump/README.md) and [regression results and analysis notes](analysis/README.md) are included in this repository.
