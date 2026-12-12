@@ -11,6 +11,10 @@ The earlier signal investigation established a recurring 128-bit service field a
 
 The original decoder's CSV counter column omits a higher-order bit in some captures. For this analysis I extracted the 13-bit value directly from the hexadecimal service field instead. The counter advances by one for each nominal 10.24-second interval; occasional missing decoded records are identifiable by gaps in the sequence.
 
+![The clock inside the 128-bit service field: complete recording and magnified binary counter](images/cosmos2518_clock_bit_raster.png)
+
+*Figure 1. Actual decoded S-band service data from 408 consecutive records. Panel A shows all 128 bits of each record, with time progressing downwards; dark cells represent ones and light cells represent zeros. The outlined region identifies the clock field at bit offsets 96–108. Panel B magnifies the first 16 clock values, with the least-significant bit on the left and the corresponding decimal count on the right. Across the complete recording, the counter advances from 4359 to 4766 without a missing increment, spanning 69.46 minutes between the first and last records at the nominal 10.24-second interval.*
+
 The question was whether this is simply a timer or a clock referenced to the spacecraft's orbit.
 
 ## 2. Mean anomaly as an orbital clock
@@ -19,7 +23,7 @@ A spacecraft in an elliptical orbit moves rapidly near perigee and slowly near a
 
 ![An elliptical orbit and its equivalent uniform phase clock](images/cosmos2518_mean_anomaly_explained.png)
 
-*Figure 1. Mean anomaly illustrated in the orbital plane. Equal phase increments represent equal intervals of time. The ellipse is schematic.*
+*Figure 2. Mean anomaly illustrated in the orbital plane. Equal phase increments represent equal intervals of time. The ellipse is schematic.*
 
 This is a natural way to schedule recurring spacecraft events. Rather than specifying a new absolute time for every revolution, an operator can describe an event in terms of its position within the orbital cycle.
 
@@ -54,7 +58,7 @@ The new state was not simply a single anomalous reading. Over 187 valid records 
 
 ![All three observing days: counter against mean anomaly before and after the interruption](images/cosmos2518_calibration_full_arc.png)
 
-*Figure 2. Counter versus nominal mean anomaly, using 3,074 nonduplicate service records across the three observing sessions. The pre-interruption arc is displaced from the reference relationship; the post-interruption arc returns close to it.*
+*Figure 3. Counter versus nominal mean anomaly, using 3,074 nonduplicate service records across the three observing sessions. The pre-interruption arc is displaced from the reference relationship; the post-interruption arc returns close to it.*
 
 | UTC observation interval | Valid records | Raw counter range | Timing basis |
 |---|---:|---:|---|
@@ -101,7 +105,7 @@ I have also observed changes in the analogue transponder frequency assignments o
 
 ![TTY beacon comparison: common START sequence and individual Meridian and Tundra sequences](images/meridian_tundra_tty_sequences.png)
 
-*Figure 3. Historical TTY beacon comparison from my observations. The shared START pattern and the spacecraft-specific sequences illustrate distinguishable signaling states.*
+*Figure 4. Historical TTY beacon comparison from my observations. The shared START pattern and the spacecraft-specific sequences illustrate distinguishable signaling states.*
 
 A working interpretation of the Cosmos 2518 S-band observations is that the initial transmission belongs to a pre-operational configuration and that the subsequent interruption marks a transition to another operating state. The simultaneous changes in signal strength, service information and counter phase are consistent with that interpretation. This could explain why shorter observing sessions did not reveal the transition.
 
