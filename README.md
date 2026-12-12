@@ -2,7 +2,7 @@
 
 **Scott Tilley, AScT | 9 December 2026**
 
-**Update (12 December 2026): [Cosmos 2518: A clock tied to the orbit](mean-anomaly-clock/README.md)**
+**Update (12 December 2026): [Cosmos 2518: A clock tied to the orbit](ma_clock/README.md)**
 
 [Decoder source and installation](satdump/README.md) · [Analysis and regression results](analysis/README.md) · [Original technical figures](images/)
 
