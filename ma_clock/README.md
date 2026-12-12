@@ -73,6 +73,10 @@ The new state was not simply a single anomalous reading. Over 187 valid records 
 | Equivalent timing residual | +56 min 36.3 s | +25.8 s |
 | Equivalent phase residual | +28.415° | +0.216° |
 
+![Counter displacement and orbital phase realignment](images/cosmos2518_phase_realignment.png)
+
+*Figure 4. Counter displacement relative to the original orbital-phase reference, followed by realignment at the observed transmission transition. This initial summary graphic shows the screenshot-based estimate of a 332-count shift; the subsequent 187 timestamped records refine the measured correction to 329.15 counts (56 minutes 10.5 seconds), as reported above.*
+
 The raw count fell by 322 between the two recorded endpoints. The phase-corrected displacement changed by 329.15 counts because time continued to advance between those endpoints. This distinction is important when describing the realignment.
 
 The post-interruption timing is based on the decoder's UTC records, not a screenshot. The older observations were reconstructed from filesystem times and counter cadence, so their within-arc slopes are not independent tests of the model. The useful comparison is the phase offset between sessions. The reported interruption time is approximate; the first valid record of the new capture was written at 00:13:37.083 UTC. Decoder write time is not a calibrated RF arrival time.
@@ -105,7 +109,7 @@ I have also observed changes in the analogue transponder frequency assignments o
 
 ![TTY beacon comparison: common START sequence and individual Meridian and Tundra sequences](images/meridian_tundra_tty_sequences.png)
 
-*Figure 4. Historical TTY beacon comparison from my observations. The shared START pattern and the spacecraft-specific sequences illustrate distinguishable signaling states.*
+*Figure 5. Historical TTY beacon comparison from my observations. The shared START pattern and the spacecraft-specific sequences illustrate distinguishable signaling states.*
 
 A working interpretation of the Cosmos 2518 S-band observations is that the initial transmission belongs to a pre-operational configuration and that the subsequent interruption marks a transition to another operating state. The simultaneous changes in signal strength, service information and counter phase are consistent with that interpretation. This could explain why shorter observing sessions did not reveal the transition.
 
@@ -121,6 +125,6 @@ The significance of this observation is the combination of the stable clock, the
 
 1. James R. Miller, G3RUH, [*Sensorship – A Question of Attitudes*](https://amsat.org/articles/g3ruh/113.html), AMSAT-UK Oscar News, 1985. See the discussion of OSCAR-10 Earth-sensor measurements and associated mean-anomaly telemetry.
 2. James R. Miller, G3RUH, [*Planning OSCAR-13 Mode Schedules*](https://amsat.org/articles/g3ruh/104.html), AMSAT-UK Oscar News, No. 77, June 1989, pp. 16–17 (with 1994 footnote).
-3. B. V. Raushenbakh and Je. N. Tokar, *Attitude Control System of Molniya 1 Communication Satellite*, Automatica, Vol. 7, No. 1, 1971, pp. 7–13. See Figure 2 and the discussion of orbit correction and attitude-control modes.
+3. B. V. Raushenbakh and Je. N. Tokar, *Attitude Control System of Molniya 1 Communication Satellite*, Automatica, Vol. 7, No. 1, 1971, pp. 7–13. [PDF (Dropbox)](https://www.dropbox.com/scl/fi/7ttdhx2om6269730ufmvv/fdocuments.in_attitude-control-system-of-molniya-1-communication-satellite-1.pdf?rlkey=4sn7x10ik2os98o7r3984awvu&st=6sx9jyg8&dl=0). See Figure 2 and the discussion of orbit correction and attitude-control modes.
 4. Scott Tilley, *Cosmos 2518: A signal that kept transmitting*, 9 December 2026, [original investigation](../README.md).
 
