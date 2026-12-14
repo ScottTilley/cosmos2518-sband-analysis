@@ -4,6 +4,8 @@
 
 **Update (12 December 2026): [Cosmos 2518: A clock tied to the orbit](ma_clock/README.md)**
 
+**Update (14 December 2026): [Meridian and Tundra: What a spacecraft says about itself](tty_indentifiers/README.md)**
+
 [Decoder source and installation](satdump/README.md) · [Analysis and regression results](analysis/README.md) · [Original technical figures](images/)
 
 An unusual S-band emission from Russia’s second Tundra spacecraft offers a glimpse into the structure of a radio link whose contents remain concealed. The investigation began with a question about the health of a satellite constellation and evolved into an exercise in recovering an undocumented digital waveform.
