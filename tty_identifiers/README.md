@@ -196,6 +196,23 @@ Hamming distance is the number of bit positions in which two words differ. Compa
 
 This redundancy is therefore a demonstrable property of the representation. It could assist a receiver in validating an identifier, but the actual decoding and error-handling rules of the spacecraft communications system remain unknown.
 
+### START as a distinct codeword
+
+The common START sequence is not simply the operational identifier for decimal `00`. Applying the recovered operational coding rule to `00` predicts B2–B5 as follows:
+
+```text
+                         B2  B3  B4  B5
+Observed START           41  40  50  52
+Predicted identifier 00  41  40  50  51
+XOR difference           00  00  00  03
+```
+
+The difference is confined to two bits in the final octet (`01010010` rather than `01010001`). START retains the normal B2/B4 relationship (`0x11`), but its B3/B5 relationship is `0x12` rather than `0x11`. Its final pair therefore cannot represent a valid repeated operational digit under the recovered model.
+
+Enumerating all 100 possible two-digit identifiers gives a minimum Hamming distance of two decoded bits between START and the operational codebook. The hypothetical identifiers `00` and `01` are both at that minimum distance. Thus START is distinct from every valid operational identifier, although it does not share the operational codebook's minimum distance of four.
+
+This suggests that START may be a deliberately reserved non-address codeword: a receiver could distinguish the common initial sequence from a valid spacecraft identifier using the same redundancy relationship. The distinction is demonstrated mathematically; whether it was the designers' intended mechanism remains unknown.
+
 ![Flowchart of the empirical discovery and mathematical interpretation](images/tty_discovery_flowchart.png)
 
 *Figure 6. From years of observations to an empirical lookup, mathematical description and a testable interpretation. Independent historical recordings of spacecraft excluded from the original dataset provide the next scientific test.*
