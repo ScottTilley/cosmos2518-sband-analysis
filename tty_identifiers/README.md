@@ -61,7 +61,7 @@ The TTY signals appear to serve as markers at the lower and upper frequency boun
 
 Bart Hendrickx, in his 2021 article on EKS, describes the system as combining missile early warning with elements of the strategic communications role previously performed by Molniya-type satellites. He notes that the programme is also referred to as EKSOiBU, the Integrated Space System for Detection and Battle Management, and documents the involvement of NPO Impuls, a developer of automated battle management systems [24]. In light of the similarities between the Meridian and Tundra communications signals, I hypothesize that the observed Tundra X-band transponder serves the battle management communications function of EKS. Its specific role has not been established by the observations alone.
 
-In February 2020 I reported an association between the Meridian TTY beacon and transponder behaviour. Meridian 4 and 7 initially exhibited a common START sequence; their transition to spacecraft-specific sequences occurred close to a change in transponder channel assignment [7]. START is seen at the beginning of most observed transmissions, but Meridian 6 and Cosmos 2518 have been observed transmitting their individual identifiers without the preceding START sequence. The TTY display decoder used for the 2020 observations was developed by KN4QGM.
+In February 2020 I reported an association between the Meridian TTY beacon and transponder behaviour. Meridian 4 and 7 initially exhibited a common START sequence; their transition to spacecraft-specific sequences occurred close to a change in transponder channel assignment [7]. START is seen at the beginning of most observed transmissions. I have never observed START from Meridian 6 or Cosmos 2518; both have been observed transmitting their individual identifiers directly. The TTY display decoder used for the 2020 observations was developed by KN4QGM.
 
 ![Meridian 6 TTY signal in the Gqrx spectrum and waterfall display](images/meridian6_tty_spectrum_waterfall.png)
 
@@ -178,7 +178,23 @@ Decimal digit                      2         0
 
 The inferred number is 20. The same mapping accounts for the observed decimal rollover from Meridian 9 (19) to Meridian 10 (20) and Meridian 11 (21). The B4 and B5 octets follow the fixed `0x11` relationship, consistent with a redundant representation that could assist validation at the receiver.
 
-Each of the ten masked five-bit digit representations contains an even number of ones, a property of the transformation itself. Together with the fixed XOR relationships between the octet pairs, this redundancy provides a means of detecting certain bit errors. Differential decoding is part of the receiving process; the numerical interpretation described here applies to the recovered bit sequences.
+### Five-bit characters and redundancy
+
+All four identification octets (B2–B5) begin with the fixed pattern `010` and end with a five-bit field. This resembles the character width of Baudot-derived teleprinter systems, although neither the prefix nor the digit mapping has been identified as standard teleprinter framing or a standard MTK-2 character assignment.
+
+The empirical digit table has a useful mathematical property. Each masked five-bit value has even parity. Writing the ordinary four-bit digit as `b3 b2 b1 b0`, the transformation produces the five bits `b3, b3 XOR b2, b2 XOR b1, b1 XOR b0, b0`. Every input bit contributes twice to the parity of the output, so the XOR of all five output bits is zero. The ten decimal digits occupy ten of the sixteen possible even-parity five-bit words.
+
+| Property | Individual masked digit | Paired digit representation |
+|---|---:|---:|
+| Variable bits | 5 | 10 |
+| Valid decimal codewords | 10 | 10 |
+| Minimum Hamming distance | 2 | 4 |
+| Guaranteed detectable decoded-bit errors | 1 | 3 |
+| Guaranteed correctable decoded-bit errors | 0 | 1 |
+
+Hamming distance is the number of bit positions in which two words differ. Comparing every pair of distinct decimal digits gives a minimum distance of two. The second representation of each digit differs from the first by the fixed mask `10001` (`0x11`), so the same distance occurs in both copies and the combined distance doubles to four. The fixed START masks and octet prefixes do not change these distances. These are coding-theory bounds for correctly aligned operational digit pairs, not START; the detection and correction limits describe separate decoding strategies. They characterize the recovered, differentially decoded bits; a single error in the raw received symbols need not correspond to a single error in those bits.
+
+This redundancy is therefore a demonstrable property of the representation. It could assist a receiver in validating an identifier, but the actual decoding and error-handling rules of the spacecraft communications system remain unknown.
 
 ![Flowchart of the empirical discovery and mathematical interpretation](images/tty_discovery_flowchart.png)
 
@@ -188,7 +204,9 @@ The interesting result is that years of apparently unrelated observations now fo
 
 ## 5. What the numbers mean
 
-The decoded values follow two distinct numerical series: the Meridian spacecraft use two-digit numbers beginning in the teens, whereas the observed EKS/Tundra spacecraft use single-digit sequence numbers. This interpretation can be compared with Russian documentary evidence rather than inferred from the public Cosmos names alone.
+The decoded values follow two distinct numerical series: the observed Meridian spacecraft use two-digit numbers from 12 through 21, whereas the observed EKS/Tundra spacecraft use single-digit sequence numbers. This interpretation can be compared with Russian documentary evidence rather than inferred from the public Cosmos names alone.
+
+Anatoly Zak explicitly identifies Meridian 9 as production number 19L, explaining that the first ten numbers are ordinarily reserved for developmental and ground-test vehicles [25]. This accounts for the Meridian flight series beginning at 11 rather than 01. His individual mission reports also list Meridian 8, 10 and 11 as 18L, 20L and 21L, respectively [26–28]. These production designations agree with the independently recovered TTY numbers.
 
 NPO Lavochkin's launch archive identifies the EKS spacecraft launched on 25 May 2017, 26 September 2019 and 22 May 2020 as `14Ф142 №2`, `14Ф142 №3Л` and `14Ф142 №4Л`, respectively [11–13]. The Russian arbitration judgment [8] separately records a manufacturing contract involving 14Ф142 and other equipment and lists the numbers 2Л through 6Л. The launch archive provides the more direct comparison with individual spacecraft. A Russian published launch table identifies Cosmos 2552 as ЕКС-5 [14].
 
@@ -200,10 +218,10 @@ Published designations are listed alongside the TTY-derived numbers. Citations f
 | Meridian 4 | 14 | 14L, 14L, 14Л | [17], [18], [10] |
 | Meridian 6 | 16 | 16L, 16L, 16Л | [17], [18], [15] |
 | Meridian 7 | 17 | 17L, 17L, 17L, №7 | [17], [18], [16], [21] |
-| Meridian 8 | 18 | 18L, 18L, 18L | [17], [19], [16] |
-| Meridian 9 | 19 | 19L, 19L, 19L | [17], [19], [16] |
-| Meridian 10 | 20 | 20L, 20L, 20L | [17], [19], [16] |
-| Meridian 11 | 21 | 21L?, 21L | [17], [19] |
+| Meridian 8 | 18 | 18L, 18L, 18L, 18L | [17], [19], [16], [26] |
+| Meridian 9 | 19 | 19L, 19L, 19L, 19L | [17], [19], [16], [25] |
+| Meridian 10 | 20 | 20L, 20L, 20L, 20L | [17], [19], [16], [27] |
+| Meridian 11 | 21 | 21L?, 21L, 21L | [17], [19], [28] |
 | Cosmos 2518 | 02 | EKS No. 2L, Tundra 12L / Kupol 12L / EKS #2, Tundra-V No. 2L, Изделие 14Ф142 №2, ЕКС-2 | [17], [20], [16], [11], [14] |
 | Cosmos 2541 | 03 | EKS No. 3L?, Tundra 13L / Kupol 13L / EKS #3, Kupol No. 3L, 14Ф142 №3Л, ЕКС-3 | [17], [20], [16], [12], [14] |
 | Cosmos 2546 | 04 | Kupol No. 4, Tundra 14L / Kupol 14L / EKS #4, Kupol No. 4L?, 14Ф142 №4Л, ЕКС-4 | [17], [20], [16], [13], [14] |
@@ -212,6 +230,10 @@ Published designations are listed alongside the TTY-derived numbers. Citations f
 McDowell and Krebs agree on the numerical Meridian designations. For Tundra, Krebs lists both a two-digit production-style designation and a single-digit EKS number; McDowell’s launch catalogue and the Russian launch references also report single-digit numbers. These sources use different naming conventions for Tundra.
 
 Figure 4 also includes predicted sequences for Meridian 1, Meridian 3, Cosmos 2510 and Cosmos 2563 for comparison with independent recordings.
+
+### Historical communications-equipment context
+
+Zak's history of Meridian reports that ISS Reshetnev confirmed in 2013 that the spacecraft carried three transponders operating at different frequencies [29]. Contemporary reporting in *Novosti Kosmonavtiki* in 2007 tentatively attributed at least one Meridian transponder type to the Zelenograd research and production centre NPTs Spurt, citing its development of regenerative communications equipment for the Korund-M system during 1998–2005 [30]. A subsequent 2016 report confirms a new Ministry of Defence order for four Meridian spacecraft from ISS Reshetnev [31]. Hendrickx's reconstruction of EKS draws on historical procurement records, court documents and corporate technical publications [24]. These sources establish a historical context for the common signalling conventions observed here, but do not establish that the same transponder hardware was installed in both spacecraft families.
 
 ## 6. What the spacecraft is telling us
 
@@ -264,3 +286,10 @@ Independent recordings of these spacecraft would provide a direct test of the nu
 22. Consultative Committee for Space Data Systems, [The Application of Security to CCSDS Protocols](https://ccsds.org/Pubs/350x0g3.pdf), CCSDS 350.0-G-3, Green Book, March 2019, sections 5 and 6.4, particularly Figure 5-2.
 23. NASA National Space Science Data Center, [SPACEWARN Bulletin 685](https://nssdc.gsfc.nasa.gov/spacewarn/spx685.html), November 2010, Meridian 3 (2010-058A).
 24. Bart Hendrickx, [EKS: Russia’s space-based missile early warning system](https://www.thespacereview.com/article/4121/1), *The Space Review*, 8 February 2021.
+25. Anatoly Zak, [Soyuz launches Meridian satellite](https://www.russianspaceweb.com/meridian9.html), *Russian Space Web*, Meridian-M No. 19L, launch 20 February 2020.
+26. Anatoly Zak, [Soyuz delivers Meridian-M satellite](https://www.russianspaceweb.com/meridian8.html), *Russian Space Web*, No. 18L, launch 30 July 2019.
+27. Anatoly Zak, [Soyuz launches the 10th Meridian satellite](https://www.russianspaceweb.com/meridian10.html), *Russian Space Web*, No. 20L, launch 22 March 2022.
+28. Anatoly Zak, [Soyuz launches a military payload](https://www.russianspaceweb.com/meridian11.html), *Russian Space Web*, probable Meridian-M mission, No. 21L, launch 3 April 2026.
+29. Anatoly Zak, [The Meridian military communications satellite](https://www.russianspaceweb.com/meridian.html), *Russian Space Web*, programme history.
+30. [Новости космонавтики (Novosti Kosmonavtiki), no. 2 (289), 2007](https://epizodsspace.airbase.ru/bibl/nk/2007/nk2007-02.pdf#page=43), vol. 17, p. 41, Meridian spacecraft discussion.
+31. Interfax-AVN, [ISS to build four Meridian communications satellites for the Ministry of Defence](https://www.interfax-russia.ru/military/news/413816), 23 May 2016, reporting ISS Reshetnev's announcement.
