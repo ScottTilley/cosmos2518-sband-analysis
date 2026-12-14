@@ -59,6 +59,8 @@ These sequences are not the product of isolated observations. Over the course of
 
 The TTY signals appear to serve as markers at the lower and upper frequency boundaries of an X-band regenerative transponder. The stronger copy is transmitted near 7500 MHz, with another copy near 7530 MHz. Meridian and the observed EKS/Tundra spacecraft exhibit similar transponder behaviour. Cosmos 2563 is the exception: despite monitoring over the past two to three years, I have not observed it operating this transponder.
 
+Bart Hendrickx, in his 2021 article on EKS, describes the system as combining missile early warning with elements of the strategic communications role previously performed by Molniya-type satellites. He notes that the programme is also referred to as EKSOiBU, the Integrated Space System for Detection and Battle Management, and documents the involvement of NPO Impuls, a developer of automated battle management systems [24]. In light of the similarities between the Meridian and Tundra communications signals, I hypothesize that the observed Tundra X-band transponder serves the battle management communications function of EKS. Its specific role has not been established by the observations alone.
+
 In February 2020 I reported an association between the Meridian TTY beacon and transponder behaviour. Meridian 4 and 7 initially exhibited a common START sequence; their transition to spacecraft-specific sequences occurred close to a change in transponder channel assignment [7]. START is seen at the beginning of most observed transmissions, but Meridian 6 and Cosmos 2518 have been observed transmitting their individual identifiers without the preceding START sequence. The TTY display decoder used for the 2020 observations was developed by KN4QGM.
 
 ![Meridian 6 TTY signal in the Gqrx spectrum and waterfall display](images/meridian6_tty_spectrum_waterfall.png)
@@ -261,3 +263,4 @@ Independent recordings of these spacecraft would provide a direct test of the nu
 21. NPO Lavochkin, [launch archive](https://vestnik.laspace.ru/ru/), entry «Меридиан» №7, 30 October 2014.
 22. Consultative Committee for Space Data Systems, [The Application of Security to CCSDS Protocols](https://ccsds.org/Pubs/350x0g3.pdf), CCSDS 350.0-G-3, Green Book, March 2019, sections 5 and 6.4, particularly Figure 5-2.
 23. NASA National Space Science Data Center, [SPACEWARN Bulletin 685](https://nssdc.gsfc.nasa.gov/spacewarn/spx685.html), November 2010, Meridian 3 (2010-058A).
+24. Bart Hendrickx, [EKS: Russia’s space-based missile early warning system](https://www.thespacereview.com/article/4121/1), *The Space Review*, 8 February 2021.
