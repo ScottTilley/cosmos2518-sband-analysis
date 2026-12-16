@@ -1,0 +1,86 @@
+--- a/plugins/cosmos2518_support/core.hpp
++++ b/plugins/cosmos2518_support/core.hpp
+@@ -19,6 +19,7 @@
+     uint64_t rx_origin=1; // differential decision belongs to second input symbol
+     size_t marker_scan=0;
+     bool marker_only=false;
++    bool direct_symbols=false;
+     int differential_polarity=1;
+     bool previous_valid=false, locked=false;
+     int previous=0; size_t scan=0;
+@@ -124,8 +125,20 @@
+ public:
+     uint64_t frames=0, markers=0;
+     bool marker_acquired=false;
+-    explicit Decoder(std::function<void(const uint8_t*,const uint8_t*,const uint8_t*,size_t)> output,bool soft=false,std::function<void(uint64_t,const uint8_t*,size_t,int)> marker_output={},bool marker_sync=false):marker_only(marker_sync),sink(std::move(output)),marker_sink(std::move(marker_output)),weighted(soft){}
+-    void feed(const int8_t* p,size_t n){for(size_t i=0;i<n;++i){int x=p[i];if(previous_valid){bool b=(x>0)!=(previous>0);int m=std::max(1,std::min(std::abs(x),std::abs(previous)));rx.push_back(differential_polarity*(b?m:-m));}previous=x;previous_valid=true;}process(false);}
++    explicit Decoder(std::function<void(const uint8_t*,const uint8_t*,const uint8_t*,size_t)> output,bool soft=false,std::function<void(uint64_t,const uint8_t*,size_t,int)> marker_output={},bool marker_sync=false,bool direct=false):rx_origin(direct?0:1),marker_only(marker_sync),direct_symbols(direct),sink(std::move(output)),marker_sink(std::move(marker_output)),weighted(soft){}
++    void feed(const int8_t* p,size_t n){
++        // A frequency discriminator may already output the transition symbols.
++        // Keep the existing differential path as the default for phase symbols.
++        if(direct_symbols){
++            for(size_t i=0;i<n;++i){
++                int x=p[i];
++                int m=std::max(1,std::abs(x));
++                rx.push_back(differential_polarity*(x>0?m:-m));
++            }
++            process(false);
++            return;
++        }
++        for(size_t i=0;i<n;++i){int x=p[i];if(previous_valid){bool b=(x>0)!=(previous>0);int m=std::max(1,std::min(std::abs(x),std::abs(previous)));rx.push_back(differential_polarity*(b?m:-m));}previous=x;previous_valid=true;}process(false);}
+     void finish(){process(true);}
+     bool synced()const{return locked;}
+     int polarity()const{return differential_polarity;}
+--- a/plugins/cosmos2518_support/main.cpp
++++ b/plugins/cosmos2518_support/main.cpp
+@@ -13,7 +13,7 @@
+     std::atomic<uint64_t> count{0}, markers{0}, services{0}, input_symbols{0};
+     std::atomic<int> input_status{0}; // 0 opening, 1 receiving, 2 stopped, 3 error
+     std::atomic<int> last_read{0}, differential_polarity{0};
+-    std::atomic<bool> locked{false};
++    std::atomic<bool> locked{false}, direct_symbols{false};
+ public:
+     using ProcessingModule::ProcessingModule;
+     std::vector<ModuleDataType> getInputTypes() override {return {DATA_FILE,DATA_STREAM};}
+@@ -21,6 +21,7 @@
+     void process() override {
+         const std::string output_path=d_output_file_hint+".frames640";
+         input_symbols=0;input_status=0;last_read=0;differential_polarity=0;count=0;markers=0;services=0;locked=false;
++        direct_symbols=d_parameters.value("direct_symbols",false);
+         std::unique_ptr<cosmos2518::Outputs> outputs;
+         try {outputs=std::make_unique<cosmos2518::Outputs>(output_path);}
+         catch(const std::exception &e){input_status=3;logger->error("COSMOS 2518: %s",e.what());return;}
+@@ -28,7 +29,7 @@
+         std::ofstream soft_capture(output_path+".input.soft",std::ios::binary);
+         if(!soft_capture){input_status=3;logger->error("COSMOS 2518: cannot open diagnostic soft capture");return;}
+         d_output_files.push_back(output_path+".input.soft");
+-        cosmos2518::Decoder decoder([&](const uint8_t*p,const uint8_t*c,const uint8_t*v,size_t n){outputs->on_record(p,c,v,n);count=outputs->records;services=outputs->services;},d_parameters.value("soft_metrics",false),[&](uint64_t i,const uint8_t*p,size_t n,int e){outputs->on_marker(i,p,n,e);markers=outputs->markers;},d_parameters.value("marker_sync",false));
++        cosmos2518::Decoder decoder([&](const uint8_t*p,const uint8_t*c,const uint8_t*v,size_t n){outputs->on_record(p,c,v,n);count=outputs->records;services=outputs->services;},d_parameters.value("soft_metrics",false),[&](uint64_t i,const uint8_t*p,size_t n,int e){outputs->on_marker(i,p,n,e);markers=outputs->markers;},d_parameters.value("marker_sync",false),direct_symbols.load());
+         try {
+         auto ingest=[&](const int8_t* p,size_t n){
+             soft_capture.write(reinterpret_cast<const char*>(p),n);
+@@ -63,10 +64,10 @@
+         module_stats["service_fields"]=services.load();
+         logger->info("COSMOS 2518: %llu frames written",static_cast<unsigned long long>(count.load()));
+     }
+-    void drawUI(bool window) override {ImGui::Begin("COSMOS 2518 decoder",nullptr,window?0:NOWINDOW_FLAGS);ImGui::Text("Acquisition: %s",locked.load()?"LOCKED":"SEARCHING");ImGui::Text("Differential polarity: %s",differential_polarity.load()==0?"UNKNOWN":differential_polarity.load()<0?"INVERTED":"NORMAL");ImGui::Text("Input: %s",input_status.load()==0?"WAITING":input_status.load()==1?"RECEIVING":input_status.load()==2?"STOPPED":"ERROR");ImGui::Text("Input symbols: %llu",static_cast<unsigned long long>(input_symbols.load()));ImGui::Text("Last FIFO read: %d",last_read.load());ImGui::Text("640-byte records: %llu",static_cast<unsigned long long>(count.load()));ImGui::Text("384-symbol markers: %llu",static_cast<unsigned long long>(markers.load()));ImGui::Text("Valid 128-bit fields: %llu",static_cast<unsigned long long>(services.load()));ImGui::End();}
++    void drawUI(bool window) override {ImGui::Begin("COSMOS 2518 decoder",nullptr,window?0:NOWINDOW_FLAGS);ImGui::Text("Acquisition: %s",locked.load()?"LOCKED":"SEARCHING");ImGui::Text("Input mode: %s",direct_symbols.load()?"DIRECT":"DIFFERENTIAL");ImGui::Text("Polarity: %s",differential_polarity.load()==0?"UNKNOWN":differential_polarity.load()<0?"INVERTED":"NORMAL");ImGui::Text("Input: %s",input_status.load()==0?"WAITING":input_status.load()==1?"RECEIVING":input_status.load()==2?"STOPPED":"ERROR");ImGui::Text("Input symbols: %llu",static_cast<unsigned long long>(input_symbols.load()));ImGui::Text("Last FIFO read: %d",last_read.load());ImGui::Text("640-byte records: %llu",static_cast<unsigned long long>(count.load()));ImGui::Text("384-symbol markers: %llu",static_cast<unsigned long long>(markers.load()));ImGui::Text("Valid 128-bit fields: %llu",static_cast<unsigned long long>(services.load()));ImGui::End();}
+     static std::string getID(){return "cosmos2518_decoder";}
+     std::string getIDM() override{return getID();}
+-    static std::vector<std::string> getParameters(){return {"soft_metrics","marker_sync"};}
++    static std::vector<std::string> getParameters(){return {"soft_metrics","marker_sync","direct_symbols"};}
+     static std::shared_ptr<ProcessingModule> getInstance(std::string i,std::string o,nlohmann::json p){return std::make_shared<Cosmos2518Module>(i,o,p);}
+ };
+ class Cosmos2518Support : public satdump::Plugin {
+--- a/pipelines/cosmos2518_msk_live.json
++++ b/pipelines/cosmos2518_msk_live.json
+@@ -29,7 +29,8 @@
+             },
+             "frames": {
+                 "cosmos2518_decoder": {
+-                    "soft_metrics": false
++                    "soft_metrics": false,
++                    "direct_symbols": true
+                 }
+             }
+         }

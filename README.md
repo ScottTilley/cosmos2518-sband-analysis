@@ -6,6 +6,8 @@
 
 **Update (14 December 2026): [Meridian and Tundra: What a spacecraft says about itself](/tty_identifiers/README.md)**
 
+**Update (16 December 2026): [Cosmos 2518: A closer look at the modulation](MSK/README.md)**
+
 [Decoder source and installation](satdump/README.md) · [Analysis and regression results](analysis/README.md) · [Original technical figures](images/)
 
 An unusual S-band emission from Russia’s second Tundra spacecraft offers a glimpse into the structure of a radio link whose contents remain concealed. The investigation began with a question about the health of a satellite constellation and evolved into an exercise in recovering an undocumented digital waveform.
@@ -28,7 +30,7 @@ Launched on May 25, 2017, Cosmos 2518 (2017-027A; NORAD 42719) is one of the old
 
 ## 4. From radio signal to digital structure
 
-The signal was received using a bladeRF and SatDump, with nominal tuning at 2211.020 MHz. It is binary phase-shift keyed (BPSK), transmitting 16,000 symbols per second. Because BPSK carries one coded bit per symbol, the channel rate is 16 kbit/s; after the identified rate-½ error-correction code, the nominal information rate is 8 kbit/s. The original capture contained 39,452,141 soft decisions, or roughly 41.1 minutes of signal.
+The signal was received using a bladeRF and SatDump, with nominal tuning at 2211.020 MHz. It was originally identified as binary phase-shift keyed (BPSK), transmitting 16,000 symbols per second. Subsequent observations support an [MSK-family waveform](MSK/README.md). With one coded bit per symbol, the channel rate is 16 kbit/s; after the identified rate-½ error-correction code, the nominal information rate is 8 kbit/s. The original capture contained 39,452,141 soft decisions, or roughly 41.1 minutes of signal.
 
 Instead of beginning with a presumed packet format, I examined the soft-decision stream for repeatable structure. Differential decoding revealed recurrent timing on a 640 ms grid. Further examination of relationships between the bits led to a 384-symbol interleaving interval and a constraint-length-seven convolutional code. Deinterleaving and Viterbi decoding transformed a seemingly random stream into a reproducible data representation. The result was confirmed against an independent acquisition, rather than being accepted solely because it looked plausible.
 
@@ -36,7 +38,7 @@ Instead of beginning with a presumed packet format, I examined the soft-decision
 
 A particularly interesting reference is a paper in the 2023 volume by D. G. Pantenkov, V. P. Litvinenko and A. N. Glushkov, “Signal-code constructions and structure of signals radio lines of satellite communication” [4]. The paper presents model satellite links with a rate-½, K=7 convolutional code, the 133/171 octal generator pair, block interleaving, synchronization markers and periodic service information. It also describes a 384-bit interleaving block in one example and a 640 ms superframe in another. Those are notable parallels, but the examples use different rates and arrangements. Specifically, the 384-bit example uses a 16 × 24 matrix for the request/calling channel, while the 640 ms example describes a different spacecraft-to-subscriber superframe. They are not a specification of the Cosmos 2518 emission, and the matching numbers do not establish a common protocol.
 
-Another useful comparison is the Russian Meteor-M Low Rate Picture Transmission (LRPT) system. Its publicly implemented SatDump decoder uses Viterbi decoding, differential coding in supported modes and interleaving in applicable variants [5]. Meteor LRPT uses quadrature modulation and CCSDS-style framing and Reed–Solomon coding; Cosmos 2518 is BPSK and has its own observed structure. The similarity lies in the communications engineering building blocks, not the data format or purpose.
+Another useful comparison is the Russian Meteor-M Low Rate Picture Transmission (LRPT) system. Its publicly implemented SatDump decoder uses Viterbi decoding, differential coding in supported modes and interleaving in applicable variants [5]. Meteor LRPT uses quadrature modulation and CCSDS-style framing and Reed–Solomon coding; Cosmos 2518 has its own observed structure. The similarity lies in the communications engineering building blocks, not the data format or purpose.
 
 ## 6. An organized stream, not necessarily a series of messages
 
